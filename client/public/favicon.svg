@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="tfFavBg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#5B21B6" />
+    </linearGradient>
+    <linearGradient id="tfFavAccent" x1="20" y1="8" x2="29" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="url(#tfFavBg)" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+  <path d="M9 11.5H21.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M14 11.5V25.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+  <path d="M14 18.5H22.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+  <circle cx="26" cy="11.5" r="2.75" fill="url(#tfFavAccent)" />
+  <circle cx="25.5" cy="18.5" r="2.35" fill="url(#tfFavAccent)" />
+  <circle cx="14" cy="26" r="1.9" fill="#E9D5FF" />
+</svg>
