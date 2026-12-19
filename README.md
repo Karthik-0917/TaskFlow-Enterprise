@@ -26,7 +26,7 @@ Enterprise-oriented, full-stack multi-tenant SaaS application. A full-stack, mul
 - [Verified Testing Results](#verified-testing-results)
 - [Limitations & Future Improvements](#limitations--future-improvements)
 - [Project Documentation](#project-documentation)
-- [AI-Assisted Development](#ai-assisted-development)
+- [AI-Assisted Development & Code0 Experience](#ai-assisted-development--code0-experience)
 
 ---
 
@@ -217,6 +217,51 @@ Detailed technical specifications live alongside the source code:
 
 ---
 
-## AI-Assisted Development
+## AI-Assisted Development & Code0 Experience
 
-This project was developed, debugged, refined, and verified with assistance from **Antigravity** for iterative full-stack implementation, security and concurrency hardening, accessibility improvements, and automated/browser verification.
+### A. AI-Assisted Development
+
+This project was developed with assistance from **Antigravity** across iterative implementation, troubleshooting, and verification workflows, including:
+
+- Full-stack application implementation.
+- React frontend development.
+- Node.js and Express backend development.
+- MongoDB integration.
+- Authentication and role-based access control.
+- Multi-tenant security implementation.
+- API development and validation.
+- Debugging and refactoring.
+- Automated testing and browser-based verification.
+- Documentation improvements.
+
+### B. Code0 Extension Attempt
+
+- The **Code0 VS Code Extension** ([frigga.code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0)) was identified as the required AI development extension in the assessment instructions.
+- An attempt was made to install and authenticate the extension during development.
+- Authentication issues prevented successful access and normal operation of the extension.
+- Consequently, Code0 could not be reliably used for implementation, debugging, testing, or refactoring activities.
+- No Code0-generated code or successful Code0 development activities are claimed in this repository.
+
+### C. Independent Verification
+
+AI-assisted implementation was reviewed through automated testing, code review, production build checks, and browser-based verification.
+
+- Backend integration and database testing.
+- Frontend component and regression testing.
+- Production build verification.
+- API validation and error-handling checks.
+- Role-based access and tenant-isolation checks.
+- Browser-based functional and responsive verification.
+- Security-related source-code review.
+
+Verified results documented in [Verified Testing Results](#verified-testing-results):
+
+- **Backend:** 40 tests passed.
+- **Frontend:** 26 tests passed.
+- **Production build:** passed.
+- **Five-role smoke verification:** passed.
+- **Responsive browser verification:** passed.
+
+### D. Development Tool Transparency
+
+All AI-assisted code and documentation changes were reviewed and validated through automated test suites, production build checks, and live browser-based verification. I recognize the responsibility to understand, validate, and independently explain the application's architecture, security model, and implementation details.
