@@ -8,36 +8,39 @@ import { useTheme } from '../context/ThemeContext';
 import { useToast } from '../context/ToastContext';
 import { extractErrorMessage } from '../services/api';
 
-const DEMO_GROUPS = [
-  {
-    group: 'Company Administration',
-    accounts: [
-      { label: 'Maya Chen · Company Admin', context: 'apex-systems · ADM-001', mode: 'workspace', slug: 'apex-systems', empId: 'ADM-001', pass: 'Password123!' },
-      { label: 'Dr. Arthur Wells · Company B Admin', context: 'horizon-biolabs · ADM-001', mode: 'workspace', slug: 'horizon-biolabs', empId: 'ADM-001', pass: 'Password123!' },
-    ],
-  },
-  {
-    group: 'Management & Team Leads',
-    accounts: [
-      { label: 'Liam Vance · Manager', context: 'apex-systems · MGR-001', mode: 'workspace', slug: 'apex-systems', empId: 'MGR-001', pass: 'Password123!' },
-      { label: 'Elena Rostova · Multi-Team Manager', context: 'apex-systems · MGR-002', mode: 'workspace', slug: 'apex-systems', empId: 'MGR-002', pass: 'Password123!' },
-      { label: 'Noah Patel · Team Lead', context: 'apex-systems · TL-001', mode: 'workspace', slug: 'apex-systems', empId: 'TL-001', pass: 'Password123!' },
-    ],
-  },
-  {
-    group: 'Employees',
-    accounts: [
-      { label: 'Marcus Reed · Employee / Hybrid Lead', context: 'apex-systems · EMP-001', mode: 'workspace', slug: 'apex-systems', empId: 'EMP-001', pass: 'Password123!' },
-      { label: 'Chloe Kim · Employee', context: 'apex-systems · EMP-002', mode: 'workspace', slug: 'apex-systems', empId: 'EMP-002', pass: 'Password123!' },
-    ],
-  },
-  {
-    group: 'Platform Administration',
-    accounts: [
-      { label: 'Platform Super Admin', context: 'Platform-level governance', mode: 'platform', email: 'superadmin@taskflow-demo.local', pass: 'SuperAdmin!2026' },
-    ],
-  },
-];
+const DEMO_GROUPS =
+  import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false'
+    ? [
+      {
+        group: 'Company Administration',
+        accounts: [
+          { label: 'Maya Chen · Company Admin', context: 'apex-systems · ADM-001', mode: 'workspace', slug: 'apex-systems', empId: 'ADM-001' },
+          { label: 'Dr. Arthur Wells · Company B Admin', context: 'horizon-biolabs · ADM-001', mode: 'workspace', slug: 'horizon-biolabs', empId: 'ADM-001' },
+        ],
+      },
+      {
+        group: 'Management & Team Leads',
+        accounts: [
+          { label: 'Liam Vance · Manager', context: 'apex-systems · MGR-001', mode: 'workspace', slug: 'apex-systems', empId: 'MGR-001' },
+          { label: 'Elena Rostova · Multi-Team Manager', context: 'apex-systems · MGR-002', mode: 'workspace', slug: 'apex-systems', empId: 'MGR-002' },
+          { label: 'Noah Patel · Team Lead', context: 'apex-systems · TL-001', mode: 'workspace', slug: 'apex-systems', empId: 'TL-001' },
+        ],
+      },
+      {
+        group: 'Employees',
+        accounts: [
+          { label: 'Marcus Reed · Employee / Hybrid Lead', context: 'apex-systems · EMP-001', mode: 'workspace', slug: 'apex-systems', empId: 'EMP-001' },
+          { label: 'Chloe Kim · Employee', context: 'apex-systems · EMP-002', mode: 'workspace', slug: 'apex-systems', empId: 'EMP-002' },
+        ],
+      },
+      {
+        group: 'Platform Administration',
+        accounts: [
+          { label: 'Platform Super Admin', context: 'Platform-level governance', mode: 'platform', email: 'superadmin@taskflow-demo.local' },
+        ],
+      },
+    ]
+  : [];
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -81,15 +84,23 @@ export function LoginPage() {
   };
 
   const applyDemo = (acct) => {
+    if (!(import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false')) return;
     setError('');
     setMode(acct.mode);
+    const configuredDevPass =
+      acct.mode === 'platform'
+        ? import.meta.env.VITE_DEMO_SUPERADMIN_PASSWORD || ''
+        : import.meta.env.VITE_DEMO_USER_PASSWORD || '';
     if (acct.mode === 'platform') {
       setEmail(acct.email);
-      setPassword(acct.pass);
+      setPassword(configuredDevPass);
     } else {
       setWorkspaceSlug(acct.slug);
       setEmployeeId(acct.empId);
-      setPassword(acct.pass);
+      setPassword(configuredDevPass);
+    }
+    if (!configuredDevPass) {
+      showToast(`Filled ${acct.label}. Enter your local demo password to sign in.`, 'info');
     }
     setDemoModalOpen(false);
   };
@@ -277,60 +288,67 @@ export function LoginPage() {
             paddingTop: 16,
             borderTop: '1px solid var(--border-glass)',
             display: 'flex',
-            justifyContent: 'space-between',
+            justifyContent:
+              import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false'
+                ? 'space-between'
+                : 'flex-end',
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 10,
             fontSize: 13,
           }}
         >
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={() => setDemoModalOpen(true)}
-            style={{ gap: 6 }}
-          >
-            <KeyRound size={13} color="var(--accent-cyan)" /> Try a demo account
-          </button>
+          {import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false' ? (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setDemoModalOpen(true)}
+              style={{ gap: 6 }}
+            >
+              <KeyRound size={13} color="var(--accent-cyan)" /> Try a demo account
+            </button>
+          ) : null}
           <Link to="/register-company" style={{ color: 'var(--accent-cyan)', fontWeight: 600 }}>
             Register Company →
           </Link>
         </div>
       </div>
 
-      <ModalDialog
-        open={demoModalOpen}
-        onClose={() => setDemoModalOpen(false)}
-        title="Fictional Demo Accounts"
-        maxWidth={540}
-      >
-        <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-          Select any fictional assessment account below to pre-fill the sign-in form and test role-scoped workflows.
-        </p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {DEMO_GROUPS.map((grp) => (
-            <div key={grp.group}>
-              <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6 }}>
-                {grp.group}
+      {import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false' ? (
+        <ModalDialog
+          open={demoModalOpen}
+          onClose={() => setDemoModalOpen(false)}
+          title="Local Demo Account Presets"
+          maxWidth={540}
+        >
+          <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+            Select an assessment account below to pre-fill workspace or email identifiers in local development. Passwords are never hardcoded in client source.
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            {DEMO_GROUPS.map((grp) => (
+              <div key={grp.group}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 6 }}>
+                  {grp.group}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {grp.accounts.map((acct) => (
+                    <button
+                      key={acct.label}
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => applyDemo(acct)}
+                      style={{ justifyContent: 'space-between', padding: '10px 12px', textAlign: 'left', width: '100%' }}
+                    >
+                      <span style={{ fontWeight: 600 }}>{acct.label}</span>
+                      <span style={{ fontSize: 11.5, color: 'var(--accent-cyan)' }}>{acct.context}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {grp.accounts.map((acct) => (
-                  <button
-                    key={acct.label}
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => applyDemo(acct)}
-                    style={{ justifyContent: 'space-between', padding: '10px 12px', textAlign: 'left', width: '100%' }}
-                  >
-                    <span style={{ fontWeight: 600 }}>{acct.label}</span>
-                    <span style={{ fontSize: 11.5, color: 'var(--accent-cyan)' }}>{acct.context}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </ModalDialog>
+            ))}
+          </div>
+        </ModalDialog>
+      ) : null}
     </div>
   );
 }

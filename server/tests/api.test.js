@@ -5,6 +5,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-suite-secret-key-for-taskflow-enterprise';
+process.env.DEMO_SEED_PASSWORD = 'Password123!';
+process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD = 'TestSuperAdmin!2026';
 
 const { env } = await import('../src/config/env.js');
 const { connectDatabase, disconnectDatabase } = await import('../src/config/db.js');

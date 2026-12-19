@@ -80,6 +80,25 @@ describe('TaskFlow Enterprise Frontend Components', () => {
     expect(screen.getByLabelText('Platform Admin Email')).toBeInTheDocument();
   });
 
+  it('pre-fills local demo account identifier in DEV mode without embedding fixed passwords in client source', async () => {
+    render(
+      <ThemeProvider>
+        <ToastProvider>
+          <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <LoginPage />
+          </MemoryRouter>
+        </ToastProvider>
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Try a demo account/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Maya Chen/i }));
+
+    expect(screen.getByLabelText('Company Workspace Slug')).toHaveValue('apex-systems');
+    expect(screen.getByLabelText('Employee ID')).toHaveValue('ADM-001');
+    expect(screen.getByLabelText('Password')).toHaveValue('');
+  });
+
   it('auto-generates workspace slug on company self-registration form', () => {
     render(
       <ThemeProvider>

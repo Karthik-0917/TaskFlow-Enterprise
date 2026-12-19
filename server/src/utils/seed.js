@@ -37,7 +37,11 @@ async function upsertSeedUser({ name, email, passwordHash, isPlatformSuperAdmin 
   return user;
 }
 
-export async function seedDatabase({ reset = false } = {}) {
+export async function seedDatabase({
+  reset = false,
+  demoPassword = process.env.DEMO_SEED_PASSWORD ?? env.demoSeedPassword,
+  superAdminPassword = process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD ?? env.bootstrapSuperAdmin.password,
+} = {}) {
   if (reset) {
     await Promise.all([
       Company.deleteMany({}),
@@ -76,8 +80,22 @@ export async function seedDatabase({ reset = false } = {}) {
     };
   }
 
-  const demoPasswordHash = await bcrypt.hash('Password123!', 10);
-  const superAdminHash = await bcrypt.hash(env.bootstrapSuperAdmin.password, 10);
+  const normalizedDemoPassword = typeof demoPassword === 'string' ? demoPassword.trim() : '';
+  if (!normalizedDemoPassword || normalizedDemoPassword.length < 8) {
+    throw new Error(
+      'DEMO_SEED_PASSWORD environment variable (minimum 8 characters) is required when running seedDatabase(). Configure DEMO_SEED_PASSWORD in server/.env.'
+    );
+  }
+  const normalizedSuperAdminPassword =
+    typeof superAdminPassword === 'string' ? superAdminPassword.trim() : '';
+  if (!normalizedSuperAdminPassword || normalizedSuperAdminPassword.length < 8) {
+    throw new Error(
+      'BOOTSTRAP_SUPER_ADMIN_PASSWORD environment variable (minimum 8 characters) is required when seeding Platform Super Admin.'
+    );
+  }
+
+  const demoPasswordHash = await bcrypt.hash(normalizedDemoPassword, 10);
+  const superAdminHash = await bcrypt.hash(normalizedSuperAdminPassword, 10);
 
   // 1. Platform Super Admin
   const superAdmin = await upsertSeedUser({

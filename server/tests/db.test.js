@@ -4,6 +4,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-db-suite-secret-key';
+process.env.DEMO_SEED_PASSWORD = 'TestDemoSeed!2026';
+process.env.BOOTSTRAP_SUPER_ADMIN_PASSWORD = 'TestSuperAdmin!2026';
 
 const { connectDatabase, disconnectDatabase } = await import('../src/config/db.js');
 const { maskMongoUri } = await import('../src/config/env.js');
@@ -108,5 +110,41 @@ describe('Batch 1 — Persistent MongoDB Connectivity & Idempotent Seeding', () 
     }).lean();
     assert.ok(survived);
     assert.equal(survived.companyName, 'Restart Survival Co');
+  });
+
+  it('requires DEMO_SEED_PASSWORD and BOOTSTRAP_SUPER_ADMIN_PASSWORD when seeding without falling back to weak defaults', async () => {
+    await connectDatabase(mongoUri);
+    await assert.rejects(
+      () => seedDatabase({ reset: true, demoPassword: '' }),
+      /DEMO_SEED_PASSWORD/
+    );
+    await assert.rejects(
+      () =>
+        seedDatabase({
+          reset: true,
+          demoPassword: 'ValidDemoPassword!1',
+          superAdminPassword: '',
+        }),
+      /BOOTSTRAP_SUPER_ADMIN_PASSWORD/
+    );
+  });
+
+  it('enforces BOOTSTRAP_SUPER_ADMIN_PASSWORD when loading config in production mode', async () => {
+    const { execFile } = await import('node:child_process');
+    const { promisify } = await import('node:util');
+    const execFileAsync = promisify(execFile);
+
+    await assert.rejects(
+      () =>
+        execFileAsync(process.execPath, ['-e', "import('./src/config/env.js')"], {
+          env: {
+            ...process.env,
+            NODE_ENV: 'production',
+            JWT_SECRET: 'valid-production-jwt-secret-key-at-least-32-chars',
+            BOOTSTRAP_SUPER_ADMIN_PASSWORD: '',
+          },
+        }),
+      /BOOTSTRAP_SUPER_ADMIN_PASSWORD/
+    );
   });
 });

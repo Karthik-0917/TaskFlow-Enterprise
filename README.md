@@ -3,14 +3,14 @@
 **Multi-Tenant MERN SaaS Platform for Project Delivery, Work Submissions, Team Lead Reviews, and Atomic Team Report Approvals**
 
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&logo=react&logoColor=000)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?style=flat-square&logo=vite&logoColor=fff)](https://vite.dev/)
+[![Vite](https://img.shields.io/badge/Vite-6.4.6-646CFF?style=flat-square&logo=vite&logoColor=fff)](https://vite.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?style=flat-square&logo=nodedotjs&logoColor=fff)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.21-000000?style=flat-square&logo=express&logoColor=fff)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208.9-47A248?style=flat-square&logo=mongodb&logoColor=fff)](https://mongoosejs.com/)
 [![Validation](https://img.shields.io/badge/Validation-Zod%203.24-3E67B1?style=flat-square)](https://zod.dev/)
-[![Tests](https://img.shields.io/badge/Tests-63%20Verified%20(38%20API%20%2B%2025%20UI)-10B981?style=flat-square)](#verified-testing-results)
+[![Tests](https://img.shields.io/badge/Tests-66%20Verified%20(40%20API%20%2B%2026%20UI)-10B981?style=flat-square)](#verified-testing-results)
 
-**TaskFlow Enterprise** is a production-structured multi-company SaaS work management platform. It enables independent organizations to onboard workspaces, structure departments and multi-team memberships, deliver projects and tasks, manage revisioned employee work submissions, conduct Team Lead reviews, approve sprint Team Reports with concurrency protection, and track operational analytics—wrapped in a responsive Light/Dark frosted-glassmorphism UI.
+Enterprise-oriented, full-stack multi-tenant SaaS application. A full-stack, multi-tenant SaaS platform for enterprise project management, team collaboration, task tracking, work submissions, approval workflows, and operational analytics. Built with the MERN stack, featuring five-role access control, tenant isolation, and concurrency-safe workflows.
 
 ---
 
@@ -131,7 +131,8 @@ Copy the backend environment template [server/.env.example](./server/.env.exampl
 - `AUTO_SEED_IF_EMPTY=false` (set `true` only when you want an empty local dev database seeded automatically)
 - `JWT_SECRET=` a strong random secret (required when `NODE_ENV=production`)
 - `CORS_ORIGIN=http://localhost:5173,http://localhost:5174`
-- `BOOTSTRAP_SUPER_ADMIN_EMAIL` / `BOOTSTRAP_SUPER_ADMIN_PASSWORD`: configure unique local credentials in `server/.env` before seeding
+- `BOOTSTRAP_SUPER_ADMIN_EMAIL` / `BOOTSTRAP_SUPER_ADMIN_PASSWORD`: configure unique local bootstrap credentials in `server/.env` before seeding (required when `NODE_ENV=production`)
+- `DEMO_SEED_PASSWORD`: required in `server/.env` (min 8 characters) when explicitly invoking `npm run seed` or `npm run seed:reset`
 
 `client/.env` is optional for local development because [client/vite.config.js](./client/vite.config.js) proxies `/api` requests to `http://localhost:5000`. If deploying frontend and backend on separate origins, set `VITE_API_BASE_URL` in your frontend build environment.
 
@@ -169,12 +170,11 @@ npm run build
 
 ## Security & Demo Environment Guidance
 
-- **No Secrets Committed:** `.env`, `**/.env`, `.env.*`, `*.bak`, `node_modules/`, and `dist/` are excluded via [.gitignore](./.gitignore). Only placeholder templates appear in [server/.env.example](./server/.env.example).
-- **Known Public-Repo Security Notice (`server/src/utils/seed.js` & `LoginPage.jsx`):**
-  - Upon inspection of [server/src/utils/seed.js](./server/src/utils/seed.js) (line 79) and [client/src/pages/LoginPage.jsx](./client/src/pages/LoginPage.jsx), the demo seed script currently hashes a **hardcoded shared demo password** for fictional workspace seed accounts, and [server/src/config/env.js](./server/src/config/env.js) (line 60) contains a non-production fallback string if `BOOTSTRAP_SUPER_ADMIN_PASSWORD` is omitted.
-  - Because this repository source is public, a hardcoded demo password represents a security risk if anyone runs the seed script against a network-exposed environment.
-  - **Recommendation:** Before running or hosting in any shared or internet-accessible environment, replace hardcoded demo seeding with an environment-configured variable (e.g., `DEMO_SEED_PASSWORD` required only when seeding is explicitly invoked), remove unsafe fallback defaults in production, and disable/remove the demo quick-fill preset in production builds.
-- **Safe Local Demo Setup:** Never run `npm run seed:reset` on shared or production databases. Set custom `BOOTSTRAP_SUPER_ADMIN_*` values in your local `server/.env`, and restrict database network access to trusted IPs.
+- **No Secrets or Hardcoded Demo Passwords:** `.env`, `**/.env`, `.env.*`, `*.bak`, `node_modules/`, and `dist/` are excluded via [.gitignore](./.gitignore). Only placeholder templates appear in [server/.env.example](./server/.env.example), and zero shared demo passwords are hardcoded in backend or frontend source code.
+- **Environment-Configured Demo Seed Credentials ([server/src/utils/seed.js](./server/src/utils/seed.js)):** Demo user seeding requires `DEMO_SEED_PASSWORD` (minimum 8 characters) to be explicitly configured in `server/.env`. If `DEMO_SEED_PASSWORD` or `BOOTSTRAP_SUPER_ADMIN_PASSWORD` is missing when seeding is invoked, seeding fails safely with a clear error message rather than falling back to a publicly known password.
+- **Protected Bootstrap Configuration ([server/src/config/env.js](./server/src/config/env.js)):** Production mode (`NODE_ENV=production`) requires both `JWT_SECRET` and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` (minimum 8 characters) at startup and rejects missing values with no unsafe default credentials.
+- **Environment-Scoped Login Quick-Fill ([client/src/pages/LoginPage.jsx](./client/src/pages/LoginPage.jsx)):** The `"Try a demo account"` modal is gated behind `import.meta.env.DEV`, strips fixed demo passwords from source and `npm run build` production bundles, and pre-fills only local account identifiers unless an optional local developer `.env.local` override is supplied.
+- **Safe Database & Credential Rotation Policy:** Never run `npm run seed:reset` against shared, Atlas, or production databases, as `--reset` drops and rebuilds collections. If an existing persistent database (such as an earlier local or Atlas setup) was seeded before this update, rotate those account passwords manually as a separate administrative security action.
 
 ---
 
@@ -184,8 +184,8 @@ npm run build
 
 | Verification Check | Command / Target | Result |
 | :--- | :--- | :--- |
-| **Backend Integration & DB Suite** | `npm test --prefix server` (`MongoMemoryServer`) | **38 passed, 0 failed, 0 skipped** (`10` suites) |
-| **Frontend Component & Regression Suite** | `npm test --prefix client` (`Vitest` + `Testing Library`) | **25 passed, 0 failed, 0 skipped** (`2` files, `0` warnings) |
+| **Backend Integration & DB Suite** | `npm test --prefix server` (`MongoMemoryServer`) | **40 passed, 0 failed, 0 skipped** (`10` suites) |
+| **Frontend Component & Regression Suite** | `npm test --prefix client` (`Vitest` + `Testing Library`) | **26 passed, 0 failed, 0 skipped** (`2` files, `0` warnings) |
 | **Frontend Production Build** | `npm run build --prefix client` (`Vite v6.4.6`) | **Passed** (`1673` modules transformed) |
 | **Five-Role Smoke Verification** | Live browser (`Platform Super Admin`, `Company Admin`, `Manager`, `Team Lead`, `Employee`) | **Passed** (role nav, route guards, tenant isolation) |
 | **Responsive Browser Verification** | Live browser (`1440x900` desktop & `390x844` mobile) | **Passed** (`0` console errors, `0` horizontal overflow) |
